@@ -29,5 +29,3 @@ O ícone com os dois "C" aparece no ecrã inicial.
 
 1. Abre o endereço.
 2. Clica no ícone de instalar, no fim da barra de endereço, ou em **⋮ → Guardar e partilhar → Instalar página como app**.
-
-Se preferires, podes usar a app dir

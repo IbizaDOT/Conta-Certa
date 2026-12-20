@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Conta Certa</title>
-<meta name="claude:search" content="Conta Certa é uma aplicação para registar receitas e despesas e calcular o saldo de cada mês. Permite marcar movimentos fixos que se repetem todos os meses, vê as despesas por categoria e guarda cópias de segurança. Parecida com uma app de orçamento pessoal.">
+<meta name="claude:search" content="Conta Certa é uma aplicação para registar receitas e despesas e calcular o saldo de cada mês, disponível em português, inglês, francês e alemão. Começa com uma pequena animação do logótipo CC e permite movimentos fixos mensais, categorias personalizadas e cópias de segurança. Parecida com uma app de orçamento pessoal.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#17262e">
 <link rel="manifest" href="manifest.webmanifest">
@@ -60,124 +60,172 @@ li .t small{color:var(--muted)}
 li .v{font-weight:600;white-space:nowrap}
 li button{border:0;background:none;color:var(--muted);font-size:1.2rem;width:40px;height:40px;cursor:pointer}
 .empty{color:var(--muted);margin:0}
-.foot{display:flex;justify-content:space-between;color:var(--muted);font-size:.8rem}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--muted);font-size:.8rem;margin-top:12px}
 .foot button{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;cursor:pointer}
+.foot select{width:auto;min-height:36px;font-size:.85rem}
+#splash{position:fixed;inset:0;z-index:50;background:#17262e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .45s}
+#splash.out{opacity:0;pointer-events:none}
+#splash svg{width:180px;height:180px;overflow:visible}
+#splash p{margin:0;color:#e8f0f3;font-weight:800;font-size:1.5rem;opacity:0;animation:fade .6s 1.2s forwards}
+.gl{animation:inl 1s .2s cubic-bezier(.2,.8,.2,1) both}
+.gr{animation:inr 1s .2s cubic-bezier(.2,.8,.2,1) both}
+@keyframes inl{from{transform:translateX(-150px);opacity:0}to{transform:none;opacity:1}}
+@keyframes inr{from{transform:translateX(150px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fade{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.gl,.gr,#splash p{animation:none;opacity:1}}
+#langpick{display:none;position:fixed;inset:0;z-index:40;background:var(--bg);flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px}
+#langpick h2{margin:0 0 8px;text-align:center}
+#langpick button{width:100%;max-width:280px;min-height:54px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:600;font-size:1.05rem;cursor:pointer}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true">
+  <svg viewBox="0 0 512 512"><g class="gl" fill="none" stroke-linecap="round"><path d="M276.2 193.8A88 88 0 1 0 276.2 318.2" stroke="#3fcf9f" stroke-width="46"/></g><g class="gr" fill="none" stroke-linecap="round"><path d="M386.2 193.8A88 88 0 1 0 386.2 318.2" stroke="#17262e" stroke-width="64"/><path d="M386.2 193.8A88 88 0 1 0 386.2 318.2" stroke="#ff7aa2" stroke-width="46"/></g></svg>
+  <p>Conta Certa</p>
+</div>
+<div id="langpick" role="dialog" aria-label="Language">
+  <h2>Language · Idioma · Langue · Sprache</h2>
+  <button data-l="en">English</button><button data-l="pt">Português</button><button data-l="fr">Français</button><button data-l="de">Deutsch</button>
+</div>
 <main>
 <header>
   <h1><svg viewBox="0 0 512 512" role="img" aria-label="Conta Certa"><rect x="8" y="8" width="496" height="496" rx="112" fill="#17262e" stroke="#2a3d47" stroke-width="8"/><g fill="none" stroke-linecap="round"><path d="M276.2 193.8A88 88 0 1 0 276.2 318.2" stroke="#3fcf9f" stroke-width="46"/><path d="M386.2 193.8A88 88 0 1 0 386.2 318.2" stroke="#17262e" stroke-width="64"/><path d="M386.2 193.8A88 88 0 1 0 386.2 318.2" stroke="#ff7aa2" stroke-width="46"/></g></svg></h1>
   <div class="month">
-    <button id="prev" aria-label="Mês anterior">‹</button>
+    <button id="prev">‹</button>
     <strong id="mlabel"></strong>
-    <button id="next" aria-label="Mês seguinte">›</button>
+    <button id="next">›</button>
   </div>
 </header>
 
 <div class="balance">
-  <small>Saldo do mês</small>
+  <small data-i="bal"></small>
   <div class="big" id="saldo">0,00 €</div>
   <div class="sub" id="poup"></div>
 </div>
 <div class="two">
-  <div class="stat"><small>Receitas</small><b class="in" id="tin">0,00 €</b></div>
-  <div class="stat"><small>Despesas</small><b class="out" id="tout">0,00 €</b></div>
+  <div class="stat"><small data-i="inc"></small><b class="in" id="tin">0,00 €</b></div>
+  <div class="stat"><small data-i="exp"></small><b class="out" id="tout">0,00 €</b></div>
 </div>
 
 <section>
-  <h2>Novo movimento</h2>
+  <h2 data-i="nm"></h2>
   <form id="f">
     <div class="seg full">
-      <label><input type="radio" name="type" value="out" checked>Despesa</label>
-      <label><input type="radio" name="type" value="in">Receita</label>
+      <label><input type="radio" name="type" value="out" checked><span data-i="tx"></span></label>
+      <label><input type="radio" name="type" value="in"><span data-i="ti"></span></label>
     </div>
-    <label class="full">Descrição<input name="desc" required maxlength="60" placeholder="Ex.: Renda, Salário, Supermercado"></label>
-    <label>Valor (€)<input name="amount" type="number" step="0.01" min="0.01" inputmode="decimal" required></label>
-    <label>Data<input name="date" type="date" required></label>
-    <label class="full">Categoria<select name="cat"></select></label>
-    <label class="chk full"><input type="checkbox" name="rec">Repete todos os meses (renda, salário, subscrições…)</label>
-    <button class="go full" type="submit">Adicionar</button>
+    <label class="full"><span data-i="desc"></span><input name="desc" required maxlength="60" data-p="dph"></label>
+    <label><span data-i="amt"></span><input name="amount" type="number" step="0.01" min="0.01" inputmode="decimal" required></label>
+    <label><span data-i="date"></span><input name="date" type="date" required></label>
+    <label class="full"><span data-i="cat"></span><select name="cat"></select></label>
+    <label class="full" id="newcatw" style="display:none"><span data-i="ncat"></span><input name="newcat" maxlength="30" data-p="nph"></label>
+    <label class="chk full"><input type="checkbox" name="rec"><span data-i="rec"></span></label>
+    <button class="go full" type="submit" data-i="add"></button>
   </form>
 </section>
 
 <section>
-  <h2>Despesas por categoria</h2>
+  <h2 data-i="bycat"></h2>
   <div id="cats"></div>
 </section>
 
 <section>
-  <h2>Movimentos</h2>
+  <h2 data-i="mv"></h2>
   <ul id="list"></ul>
 </section>
 
-<div class="foot"><span>Dados guardados neste aparelho.</span><button id="clear">Apagar tudo</button></div>
-<div class="foot" style="margin-top:12px"><button id="exp">Exportar cópia de segurança</button><button id="imp">Importar cópia</button><input type="file" id="file" accept="application/json,.json" hidden></div>
+<div class="foot"><span data-i="kept"></span><button id="clear" data-i="clr"></button></div>
+<div class="foot"><button id="exp" data-i="ex"></button><button id="imp" data-i="im"></button><input type="file" id="file" accept="application/json,.json" hidden></div>
+<div class="foot"><span data-i="lg"></span><select id="sel"><option value="en">English</option><option value="pt">Português</option><option value="fr">Français</option><option value="de">Deutsch</option></select></div>
 </main>
 
 <script>
 const CATS={out:["Habitação","Alimentação","Transportes","Saúde","Lazer","Subscrições","Impostos","Outras"],in:["Salário","Extra","Rendimentos","Outras"]};
-const KEY="contas-mensais-v1";
-let items=[];
-try{items=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){items=[]}
+const CT={
+en:{Habitação:"Housing",Alimentação:"Food",Transportes:"Transport",Saúde:"Health",Lazer:"Leisure",Subscrições:"Subscriptions",Impostos:"Taxes",Outras:"Other",Salário:"Salary",Extra:"Extra",Rendimentos:"Investments"},
+fr:{Habitação:"Logement",Alimentação:"Alimentation",Transportes:"Transports",Saúde:"Santé",Lazer:"Loisirs",Subscrições:"Abonnements",Impostos:"Impôts",Outras:"Autres",Salário:"Salaire",Extra:"Extra",Rendimentos:"Placements"},
+de:{Habitação:"Wohnen",Alimentação:"Lebensmittel",Transportes:"Verkehr",Saúde:"Gesundheit",Lazer:"Freizeit",Subscrições:"Abos",Impostos:"Steuern",Outras:"Sonstiges",Salário:"Gehalt",Extra:"Extra",Rendimentos:"Kapitalerträge"}};
+const T={
+pt:{bal:"Saldo do mês",inc:"Receitas",exp:"Despesas",nm:"Novo movimento",tx:"Despesa",ti:"Receita",desc:"Descrição",dph:"Ex.: Renda, Salário, Supermercado",amt:"Valor (€)",date:"Data",cat:"Categoria",ncat:"Nome da nova categoria",nph:"Ex.: Educação, Animais, Prendas",rec:"Repete todos os meses (renda, salário, subscrições…)",add:"Adicionar",bycat:"Despesas por categoria",noexp:"Ainda sem despesas neste mês.",mv:"Movimentos",nomv:"Nenhum movimento neste mês. Usa o formulário acima para adicionar.",every:"todos os meses",kept:"Dados guardados neste aparelho.",clr:"Apagar tudo",clr2:"Clica outra vez para confirmar",ex:"Exportar cópia de segurança",im:"Importar cópia",imn:"{n} movimentos importados",imb:"Ficheiro inválido",sv:"Poupaste {p}% das receitas.",ov:"Gastaste mais {x} do que recebeste.",ni:"Adiciona a tua primeira receita para ver a taxa de poupança.",pm:"Mês anterior",nx:"Mês seguinte",dl:"Apagar",lg:"Idioma"},
+en:{bal:"Balance this month",inc:"Income",exp:"Expenses",nm:"New entry",tx:"Expense",ti:"Income",desc:"Description",dph:"E.g. Rent, Salary, Groceries",amt:"Amount (€)",date:"Date",cat:"Category",ncat:"New category name",nph:"E.g. Education, Pets, Gifts",rec:"Repeats every month (rent, salary, subscriptions…)",add:"Add",bycat:"Expenses by category",noexp:"No expenses this month yet.",mv:"Entries",nomv:"No entries this month. Use the form above to add one.",every:"every month",kept:"Data is stored on this device.",clr:"Delete everything",clr2:"Tap again to confirm",ex:"Export backup",im:"Import backup",imn:"{n} entries imported",imb:"Invalid file",sv:"You saved {p}% of your income.",ov:"You spent {x} more than you earned.",ni:"Add your first income to see your savings rate.",pm:"Previous month",nx:"Next month",dl:"Delete",lg:"Language"},
+fr:{bal:"Solde du mois",inc:"Revenus",exp:"Dépenses",nm:"Nouvelle opération",tx:"Dépense",ti:"Revenu",desc:"Description",dph:"Ex. : Loyer, Salaire, Courses",amt:"Montant (€)",date:"Date",cat:"Catégorie",ncat:"Nom de la nouvelle catégorie",nph:"Ex. : Éducation, Animaux, Cadeaux",rec:"Se répète chaque mois (loyer, salaire, abonnements…)",add:"Ajouter",bycat:"Dépenses par catégorie",noexp:"Pas encore de dépenses ce mois-ci.",mv:"Opérations",nomv:"Aucune opération ce mois-ci. Utilise le formulaire ci-dessus pour en ajouter.",every:"chaque mois",kept:"Données enregistrées sur cet appareil.",clr:"Tout supprimer",clr2:"Appuie encore pour confirmer",ex:"Exporter une sauvegarde",im:"Importer une sauvegarde",imn:"{n} opérations importées",imb:"Fichier invalide",sv:"Tu as épargné {p} % de tes revenus.",ov:"Tu as dépensé {x} de plus que tu n’as gagné.",ni:"Ajoute ton premier revenu pour voir ton taux d’épargne.",pm:"Mois précédent",nx:"Mois suivant",dl:"Supprimer",lg:"Langue"},
+de:{bal:"Saldo des Monats",inc:"Einnahmen",exp:"Ausgaben",nm:"Neue Buchung",tx:"Ausgabe",ti:"Einnahme",desc:"Beschreibung",dph:"Z. B. Miete, Gehalt, Einkauf",amt:"Betrag (€)",date:"Datum",cat:"Kategorie",ncat:"Name der neuen Kategorie",nph:"Z. B. Bildung, Haustiere, Geschenke",rec:"Wiederholt sich jeden Monat (Miete, Gehalt, Abos…)",add:"Hinzufügen",bycat:"Ausgaben nach Kategorie",noexp:"In diesem Monat noch keine Ausgaben.",mv:"Buchungen",nomv:"Keine Buchungen in diesem Monat. Nutze das Formular oben, um eine hinzuzufügen.",every:"jeden Monat",kept:"Daten sind auf diesem Gerät gespeichert.",clr:"Alles löschen",clr2:"Zum Bestätigen erneut tippen",ex:"Sicherung exportieren",im:"Sicherung importieren",imn:"{n} Buchungen importiert",imb:"Ungültige Datei",sv:"Du hast {p} % deiner Einnahmen gespart.",ov:"Du hast {x} mehr ausgegeben als eingenommen.",ni:"Füge deine erste Einnahme hinzu, um die Sparquote zu sehen.",pm:"Vorheriger Monat",nx:"Nächster Monat",dl:"Löschen",lg:"Sprache"}};
+const LOC={pt:"pt-PT",en:"en-GB",fr:"fr-FR",de:"de-DE"};
+const KEY="contas-mensais-v1",LK="contas-lang";
+let items=[];try{items=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){items=[]}
+let lang="";try{lang=localStorage.getItem(LK)||""}catch(e){}
+if(!T[lang])lang="";
+const L=()=>lang||"pt";
+const t=(k,v)=>{let s=T[L()][k]||k;if(v)for(const x in v)s=s.replace("{"+x+"}",v[x]);return s};
+const cn=c=>(CT[L()]||{})[c]||c;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}};
 const $=id=>document.getElementById(id);
-const eur=n=>n.toLocaleString("pt-PT",{style:"currency",currency:"EUR"});
+const eur=n=>n.toLocaleString(LOC[L()],{style:"currency",currency:"EUR"});
 const pad=n=>String(n).padStart(2,"0");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const today=new Date();
 let cur=today.getFullYear()+"-"+pad(today.getMonth()+1);
 const f=$("f");
-f.date.value=today.getFullYear()+"-"+pad(today.getMonth()+1)+"-"+pad(today.getDate());
+f.date.value=cur+"-"+pad(today.getDate());
 
-function fillCats(){
-  const t=f.type.value;
-  f.cat.innerHTML=CATS[t].map(c=>`<option>${c}</option>`).join("");
+function applyStatic(){
+  document.documentElement.lang=LOC[L()];
+  document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));
+  document.querySelectorAll("[data-p]").forEach(e=>e.placeholder=t(e.dataset.p));
+  $("prev").setAttribute("aria-label",t("pm"));$("next").setAttribute("aria-label",t("nx"));
+  $("sel").value=L();
 }
-f.addEventListener("change",e=>{if(e.target.name==="type")fillCats()});
-fillCats();
+function setLang(l){
+  lang=l;try{localStorage.setItem(LK,l)}catch(e){}
+  applyStatic();fillCats(f.cat.value);render();
+}
+function fillCats(sel){
+  const k=f.type.value,base=CATS[k].filter(c=>c!=="Outras");
+  const extra=[...new Set(items.filter(i=>i.type===k&&!CATS[k].includes(i.cat)).map(i=>i.cat))].sort();
+  f.cat.innerHTML=[...base,...extra,"Outras"].map(c=>`<option value="${esc(c)}">${esc(cn(c))}</option>`).join("");
+  if(sel)f.cat.value=sel;
+  toggleNew();
+}
+function toggleNew(){
+  const on=f.cat.value==="Outras";
+  $("newcatw").style.display=on?"flex":"none";
+  if(!on)f.newcat.value="";
+}
+f.addEventListener("change",e=>{if(e.target.name==="type")fillCats();if(e.target.name==="cat")toggleNew()});
 
-function inMonth(it){
-  const m=it.date.slice(0,7);
-  return it.rec?m<=cur:m===cur;
-}
-function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function inMonth(it){const m=it.date.slice(0,7);return it.rec?m<=cur:m===cur}
 
 function render(){
   const [y,m]=cur.split("-").map(Number);
-  $("mlabel").textContent=new Date(y,m-1,1).toLocaleDateString("pt-PT",{month:"long",year:"numeric"});
+  $("mlabel").textContent=new Date(y,m-1,1).toLocaleDateString(LOC[L()],{month:"long",year:"numeric"});
   const list=items.filter(inMonth).sort((a,b)=>b.date.localeCompare(a.date));
   const tin=list.filter(i=>i.type==="in").reduce((s,i)=>s+i.amount,0);
   const tout=list.filter(i=>i.type==="out").reduce((s,i)=>s+i.amount,0);
   const saldo=tin-tout;
-  $("tin").textContent=eur(tin);
-  $("tout").textContent=eur(tout);
-  $("saldo").textContent=eur(saldo);
-  $("poup").textContent=tin>0?(saldo>=0?`Poupaste ${Math.round(saldo/tin*100)}% das receitas.`:`Gastaste mais ${eur(-saldo)} do que recebeste.`):"Adiciona a tua primeira receita para ver a taxa de poupança.";
+  $("tin").textContent=eur(tin);$("tout").textContent=eur(tout);$("saldo").textContent=eur(saldo);
+  $("poup").textContent=tin>0?(saldo>=0?t("sv",{p:Math.round(saldo/tin*100)}):t("ov",{x:eur(-saldo)})):t("ni");
   const by={};
   list.filter(i=>i.type==="out").forEach(i=>by[i.cat]=(by[i.cat]||0)+i.amount);
   const rows=Object.entries(by).sort((a,b)=>b[1]-a[1]);
-  $("cats").innerHTML=rows.length?rows.map(([c,v])=>`<div class="cat"><div class="row"><span>${esc(c)}</span><span>${eur(v)} · ${Math.round(v/tout*100)}%</span></div><div class="bar"><i style="width:${v/tout*100}%"></i></div></div>`).join(""):'<p class="empty">Ainda sem despesas neste mês.</p>';
-  $("list").innerHTML=list.length?list.map(i=>`<li><div class="t"><b>${esc(i.desc)}</b><small>${esc(i.cat)} · ${i.date.split("-").reverse().join("/")}${i.rec?" · todos os meses":""}</small></div><span class="v ${i.type}">${i.type==="in"?"+":"−"}${eur(i.amount)}</span><button data-id="${i.id}" aria-label="Apagar ${esc(i.desc)}">×</button></li>`).join(""):'<p class="empty">Nenhum movimento neste mês. Usa o formulário acima para adicionar.</p>';
+  $("cats").innerHTML=rows.length?rows.map(([c,v])=>`<div class="cat"><div class="row"><span>${esc(cn(c))}</span><span>${eur(v)} · ${Math.round(v/tout*100)}%</span></div><div class="bar"><i style="width:${v/tout*100}%"></i></div></div>`).join(""):`<p class="empty">${t("noexp")}</p>`;
+  $("list").innerHTML=list.length?list.map(i=>`<li><div class="t"><b>${esc(i.desc)}</b><small>${esc(cn(i.cat))} · ${i.date.split("-").reverse().join("/")}${i.rec?" · "+t("every"):""}</small></div><span class="v ${i.type}">${i.type==="in"?"+":"−"}${eur(i.amount)}</span><button data-id="${i.id}" aria-label="${t("dl")} ${esc(i.desc)}">×</button></li>`).join(""):`<p class="empty">${t("nomv")}</p>`;
 }
 
 f.addEventListener("submit",e=>{
   e.preventDefault();
   const a=parseFloat(f.amount.value);
   if(!(a>0))return;
-  items.push({id:Date.now().toString(36),type:f.type.value,desc:f.desc.value.trim(),cat:f.cat.value,amount:a,date:f.date.value,rec:f.rec.checked});
+  items.push({id:Date.now().toString(36),type:f.type.value,desc:f.desc.value.trim(),cat:(f.cat.value==="Outras"&&f.newcat.value.trim())||f.cat.value,amount:a,date:f.date.value,rec:f.rec.checked});
   save();
   cur=f.date.value.slice(0,7);
-  f.desc.value="";f.amount.value="";
+  const keep=items[items.length-1].cat;f.desc.value="";f.amount.value="";f.newcat.value="";fillCats(keep);
   render();
 });
 $("list").addEventListener("click",e=>{
   const id=e.target.dataset&&e.target.dataset.id;
   if(!id)return;
-  const it=items.find(i=>i.id===id);
-  if(it&&it.rec&&!confirmDel)return;
-  items=items.filter(i=>i.id!==id);save();render();
+  items=items.filter(i=>i.id!==id);save();fillCats(f.cat.value);render();
 });
-const confirmDel=true;
 function shift(d){
   const [y,m]=cur.split("-").map(Number);
   const n=new Date(y,m-1+d,1);
@@ -187,14 +235,25 @@ $("prev").onclick=()=>shift(-1);
 $("next").onclick=()=>shift(1);
 let armed=false;
 $("clear").onclick=function(){
-  if(!armed){armed=true;this.textContent="Clica outra vez para confirmar";setTimeout(()=>{armed=false;this.textContent="Apagar tudo"},4000);return}
-  items=[];save();armed=false;this.textContent="Apagar tudo";render();
+  if(!armed){armed=true;this.textContent=t("clr2");setTimeout(()=>{armed=false;this.textContent=t("clr")},4000);return}
+  items=[];save();armed=false;this.textContent=t("clr");fillCats();render();
 };
-$("exp").onclick=()=>{try{const b=new Blob([JSON.stringify(items,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="conta-certa-copia-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}catch(e){}};
+$("exp").onclick=()=>{try{const b=new Blob([JSON.stringify(items,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="conta-certa-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}catch(e){}};
 $("imp").onclick=()=>$("file").click();
-$("file").onchange=e=>{const fl=e.target.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d))throw 0;const ids=new Set(items.map(i=>i.id));let n=0;d.forEach(i=>{if(i&&i.id&&i.date&&i.amount>0&&(i.type==="in"||i.type==="out")&&!ids.has(i.id)){items.push({id:String(i.id),type:i.type,desc:String(i.desc||""),cat:String(i.cat||"Outras"),amount:+i.amount,date:String(i.date),rec:!!i.rec});n++}});save();render();$("imp").textContent=n+" movimentos importados"}catch(err){$("imp").textContent="Ficheiro inválido"}setTimeout(()=>$("imp").textContent="Importar cópia",3000)};r.readAsText(fl);e.target.value=""};
+$("file").onchange=e=>{const fl=e.target.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d))throw 0;const ids=new Set(items.map(i=>i.id));let n=0;d.forEach(i=>{if(i&&i.id&&i.date&&i.amount>0&&(i.type==="in"||i.type==="out")&&!ids.has(i.id)){items.push({id:String(i.id),type:i.type,desc:String(i.desc||""),cat:String(i.cat||"Outras"),amount:+i.amount,date:String(i.date),rec:!!i.rec});n++}});save();fillCats();render();$("imp").textContent=t("imn",{n})}catch(err){$("imp").textContent=t("imb")}setTimeout(()=>$("imp").textContent=t("im"),3000)};r.readAsText(fl);e.target.value=""};
+$("sel").onchange=e=>setLang(e.target.value);
+document.querySelectorAll("#langpick button").forEach(b=>b.onclick=()=>{setLang(b.dataset.l);$("langpick").style.display="none"});
+
+applyStatic();fillCats();render();
+let ended=false;
+function endSplash(){
+  if(ended)return;ended=true;
+  const s=$("splash");s.classList.add("out");
+  setTimeout(()=>{s.remove();if(!lang)$("langpick").style.display="flex"},450);
+}
+$("splash").onclick=endSplash;
+setTimeout(endSplash,matchMedia("(prefers-reduced-motion: reduce)").matches?300:2200);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-render();
 </script>
 </body>
 </html>

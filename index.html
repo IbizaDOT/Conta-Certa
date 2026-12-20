@@ -75,6 +75,28 @@ li button{border:0;background:none;color:var(--muted);font-size:1.2rem;width:40p
 @media (prefers-reduced-motion:reduce){.gl,.gr,#splash p{animation:none;opacity:1}}
 #langpick{display:none;position:fixed;inset:0;z-index:40;background:var(--bg);flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px}
 #langpick h2{margin:0 0 8px;text-align:center}
+:root{--warn:#c98a10}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--warn:#f0b84a}}
+.ico{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:1.3rem;cursor:pointer}
+.month{justify-content:center;margin-bottom:14px}
+#ov{display:none;position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.5)}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(360px,100%);z-index:31;background:var(--bg);transform:translateX(100%);transition:transform .25s;overflow-y:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 32px}
+#drawer.open{transform:none}
+.dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+details{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;padding:0 14px}
+summary{min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+details>div{padding:0 0 14px;display:grid;gap:10px}
+details p{margin:0;color:var(--muted);font-size:.85rem}
+.bgi{display:grid;grid-template-columns:1fr 110px;gap:8px;align-items:center}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;font:inherit;font-weight:600;min-height:44px;cursor:pointer;padding:0 14px}
+.btn.sec{background:none;color:var(--ink);border:1px solid var(--line)}
+.bar i.w{background:var(--warn)}.bar i.g{background:var(--in)}
+.ed{border:0;background:none;color:var(--muted);width:36px;height:40px;cursor:pointer;font-size:1.05rem}
+.flt{display:grid;grid-template-columns:1fr 120px;gap:8px;margin-bottom:8px}
+#chart{width:100%;height:auto}#chart text{fill:var(--muted);font-size:11px;font-family:inherit}
+#lock{display:none;position:fixed;inset:0;z-index:45;background:var(--bg);flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px}
+#lock input{max-width:220px;text-align:center;font-size:1.4rem;letter-spacing:.3em}
+.err{color:var(--out);min-height:1.2em;margin:0}
+.cmp{color:var(--muted);font-size:.88rem;margin:10px 0 0}
 #langpick button{width:100%;max-width:280px;min-height:54px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:600;font-size:1.05rem;cursor:pointer}
 </style>
 </head>
@@ -90,12 +112,13 @@ li button{border:0;background:none;color:var(--muted);font-size:1.2rem;width:40p
 <main>
 <header>
   <h1><svg viewBox="0 0 512 512" role="img" aria-label="Conta Certa"><rect x="8" y="8" width="496" height="496" rx="112" fill="#17262e" stroke="#2a3d47" stroke-width="8"/><g fill="none" stroke-linecap="round"><path d="M276.2 193.8A88 88 0 1 0 276.2 318.2" stroke="#3fcf9f" stroke-width="46"/><path d="M386.2 193.8A88 88 0 1 0 386.2 318.2" stroke="#17262e" stroke-width="64"/><path d="M386.2 193.8A88 88 0 1 0 386.2 318.2" stroke="#ff7aa2" stroke-width="46"/></g></svg></h1>
-  <div class="month">
-    <button id="prev">‹</button>
-    <strong id="mlabel"></strong>
-    <button id="next">›</button>
-  </div>
+  <button class="ico" id="menu">☰</button>
 </header>
+<div class="month">
+  <button id="prev">‹</button>
+  <strong id="mlabel"></strong>
+  <button id="next">›</button>
+</div>
 
 <div class="balance">
   <small data-i="bal"></small>
@@ -115,12 +138,13 @@ li button{border:0;background:none;color:var(--muted);font-size:1.2rem;width:40p
       <label><input type="radio" name="type" value="in"><span data-i="ti"></span></label>
     </div>
     <label class="full"><span data-i="desc"></span><input name="desc" required maxlength="60" data-p="dph"></label>
-    <label><span data-i="amt"></span><input name="amount" type="number" step="0.01" min="0.01" inputmode="decimal" required></label>
+    <label><span id="amtl"></span><input name="amount" type="number" step="0.01" min="0.01" inputmode="decimal" required></label>
     <label><span data-i="date"></span><input name="date" type="date" required></label>
     <label class="full"><span data-i="cat"></span><select name="cat"></select></label>
     <label class="full" id="newcatw" style="display:none"><span data-i="ncat"></span><input name="newcat" maxlength="30" data-p="nph"></label>
     <label class="chk full"><input type="checkbox" name="rec"><span data-i="rec"></span></label>
-    <button class="go full" type="submit" data-i="add"></button>
+    <button class="go full" type="submit" id="addb" data-i="add"></button>
+    <button class="btn sec full" type="button" id="canc" data-i="cancel" style="display:none"></button>
   </form>
 </section>
 
@@ -129,15 +153,30 @@ li button{border:0;background:none;color:var(--muted);font-size:1.2rem;width:40p
   <div id="cats"></div>
 </section>
 
+<section id="goalw" style="display:none"><h2 data-i="gl"></h2><div id="goal"></div></section>
+<section><h2 id="yt"></h2><svg id="chart" viewBox="0 0 360 150"></svg><p class="cmp" id="cmp"></p></section>
 <section>
   <h2 data-i="mv"></h2>
+  <div class="flt"><input id="q" type="search" data-p="sr"><select id="tf"><option value="" data-i="all"></option><option value="in" data-i="ti"></option><option value="out" data-i="tx"></option></select></div>
   <ul id="list"></ul>
 </section>
 
-<div class="foot"><span data-i="kept"></span><button id="clear" data-i="clr"></button></div>
-<div class="foot"><button id="exp" data-i="ex"></button><button id="imp" data-i="im"></button><input type="file" id="file" accept="application/json,.json" hidden></div>
-<div class="foot"><span data-i="lg"></span><select id="sel"><option value="en">English</option><option value="pt">Português</option><option value="fr">Français</option><option value="de">Deutsch</option></select></div>
+<div class="foot"><span data-i="kept"></span></div>
 </main>
+<div id="ov"></div>
+<aside id="drawer" aria-label="Menu">
+<div class="dh"><h2 style="margin:0" data-i="mn"></h2><button class="ico" id="mclose">✕</button></div>
+<details><summary data-i="lg"></summary><div><select id="sel"><option value="en">English</option><option value="pt">Português</option><option value="fr">Français</option><option value="de">Deutsch</option></select></div></details>
+<details><summary data-i="cu"></summary><div><select id="cur"><option value="EUR">EUR (€)</option><option value="GBP">GBP (£)</option><option value="USD">USD ($)</option><option value="CHF">CHF</option></select><p data-i="cun"></p>
+<div id="cvp" style="display:none;gap:10px"><p id="cvt" style="color:var(--ink);font-weight:600"></p><label><span id="ratel"></span><input id="rate" type="number" step="0.0001" min="0" inputmode="decimal"></label><p id="cvn"></p><button class="btn" id="cvgo" data-i="cvgo"></button><button class="btn sec" id="cvsym" data-i="cvsym"></button><button class="btn sec" id="cvx" data-i="cancel"></button></div>
+<button class="btn sec" id="undo" data-i="undo" style="display:none"></button></div></details>
+<details><summary data-i="bg"></summary><div><p data-i="bgn"></p><div id="bgl"></div></div></details>
+<details><summary data-i="gl"></summary><div><p data-i="gln"></p><input id="goalin" type="number" min="0" step="0.01" inputmode="decimal"></div></details>
+<details><summary data-i="pin"></summary><div><p id="pins"></p><input id="pinin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" data-p="pinph"><button class="btn" id="pinset" data-i="pinset"></button><button class="btn sec" id="pinrm" data-i="pinrm" style="display:none"></button><p data-i="pinnote"></p></div></details>
+<details><summary data-i="bk"></summary><div><button class="btn sec" id="exp" data-i="ex"></button><button class="btn sec" id="imp" data-i="im"></button><input type="file" id="file" accept="application/json,.json" hidden></div></details>
+<button class="btn sec" id="clear" data-i="clr" style="width:100%;color:var(--out)"></button>
+</aside>
+<div id="lock"><h2 data-i="enter"></h2><input id="lockin" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><p class="err" id="lockerr"></p><button class="btn" id="unl" data-i="unl"></button></div>
 
 <script>
 const CATS={out:["Habitação","Alimentação","Transportes","Saúde","Lazer","Subscrições","Impostos","Outras"],in:["Salário","Extra","Rendimentos","Outras"]};
@@ -150,17 +189,28 @@ pt:{bal:"Saldo do mês",inc:"Receitas",exp:"Despesas",nm:"Novo movimento",tx:"De
 en:{bal:"Balance this month",inc:"Income",exp:"Expenses",nm:"New entry",tx:"Expense",ti:"Income",desc:"Description",dph:"E.g. Rent, Salary, Groceries",amt:"Amount (€)",date:"Date",cat:"Category",ncat:"New category name",nph:"E.g. Education, Pets, Gifts",rec:"Repeats every month (rent, salary, subscriptions…)",add:"Add",bycat:"Expenses by category",noexp:"No expenses this month yet.",mv:"Entries",nomv:"No entries this month. Use the form above to add one.",every:"every month",kept:"Data is stored on this device.",clr:"Delete everything",clr2:"Tap again to confirm",ex:"Export backup",im:"Import backup",imn:"{n} entries imported",imb:"Invalid file",sv:"You saved {p}% of your income.",ov:"You spent {x} more than you earned.",ni:"Add your first income to see your savings rate.",pm:"Previous month",nx:"Next month",dl:"Delete",lg:"Language"},
 fr:{bal:"Solde du mois",inc:"Revenus",exp:"Dépenses",nm:"Nouvelle opération",tx:"Dépense",ti:"Revenu",desc:"Description",dph:"Ex. : Loyer, Salaire, Courses",amt:"Montant (€)",date:"Date",cat:"Catégorie",ncat:"Nom de la nouvelle catégorie",nph:"Ex. : Éducation, Animaux, Cadeaux",rec:"Se répète chaque mois (loyer, salaire, abonnements…)",add:"Ajouter",bycat:"Dépenses par catégorie",noexp:"Pas encore de dépenses ce mois-ci.",mv:"Opérations",nomv:"Aucune opération ce mois-ci. Utilise le formulaire ci-dessus pour en ajouter.",every:"chaque mois",kept:"Données enregistrées sur cet appareil.",clr:"Tout supprimer",clr2:"Appuie encore pour confirmer",ex:"Exporter une sauvegarde",im:"Importer une sauvegarde",imn:"{n} opérations importées",imb:"Fichier invalide",sv:"Tu as épargné {p} % de tes revenus.",ov:"Tu as dépensé {x} de plus que tu n’as gagné.",ni:"Ajoute ton premier revenu pour voir ton taux d’épargne.",pm:"Mois précédent",nx:"Mois suivant",dl:"Supprimer",lg:"Langue"},
 de:{bal:"Saldo des Monats",inc:"Einnahmen",exp:"Ausgaben",nm:"Neue Buchung",tx:"Ausgabe",ti:"Einnahme",desc:"Beschreibung",dph:"Z. B. Miete, Gehalt, Einkauf",amt:"Betrag (€)",date:"Datum",cat:"Kategorie",ncat:"Name der neuen Kategorie",nph:"Z. B. Bildung, Haustiere, Geschenke",rec:"Wiederholt sich jeden Monat (Miete, Gehalt, Abos…)",add:"Hinzufügen",bycat:"Ausgaben nach Kategorie",noexp:"In diesem Monat noch keine Ausgaben.",mv:"Buchungen",nomv:"Keine Buchungen in diesem Monat. Nutze das Formular oben, um eine hinzuzufügen.",every:"jeden Monat",kept:"Daten sind auf diesem Gerät gespeichert.",clr:"Alles löschen",clr2:"Zum Bestätigen erneut tippen",ex:"Sicherung exportieren",im:"Sicherung importieren",imn:"{n} Buchungen importiert",imb:"Ungültige Datei",sv:"Du hast {p} % deiner Einnahmen gespart.",ov:"Du hast {x} mehr ausgegeben als eingenommen.",ni:"Füge deine erste Einnahme hinzu, um die Sparquote zu sehen.",pm:"Vorheriger Monat",nx:"Nächster Monat",dl:"Löschen",lg:"Sprache"}};
+Object.assign(T.pt,{amt:"Valor",mn:"Menu",cu:"Moeda",cun:"Só muda o símbolo; os valores não são convertidos.",bg:"Orçamentos mensais",bgn:"Limite por categoria de despesa. Deixa vazio para não ter limite.",bnear:"Perto do limite: {p}% gasto",bover:"Limite excedido em {x}",gl:"Meta de poupança",gln:"Quanto queres ter poupado no total?",glp:"Poupado até agora: {a} de {b} ({p}%)",yr:"Evolução em {y}",cmpx:"Despesas {d} face ao mês anterior",cmpi:"Receitas {d}",cmpc:"Maior subida: {c} ({d})",ed:"Editar",save2:"Guardar alterações",cancel:"Cancelar",sr:"Pesquisar…",all:"Todos",pin:"Bloqueio com PIN",pinph:"Novo PIN (4 a 6 números)",pinset:"Definir PIN",pinrm:"Remover PIN",pinon:"PIN ativo.",pinbad:"O PIN deve ter 4 a 6 números.",pinnote:"Impede que outras pessoas vejam os valores, mas não encripta os dados. Se te esqueceres do PIN, só entras limpando os dados do site, por isso faz antes uma cópia de segurança.",unl:"Desbloquear",wrong:"PIN errado",enter:"Escreve o PIN",bk:"Cópia de segurança"});
+Object.assign(T.en,{amt:"Amount",mn:"Menu",cu:"Currency",cun:"Only the symbol changes; values are not converted.",bg:"Monthly budgets",bgn:"Limit per expense category. Leave empty for no limit.",bnear:"Close to the limit: {p}% spent",bover:"Over the limit by {x}",gl:"Savings goal",gln:"How much do you want to have saved in total?",glp:"Saved so far: {a} of {b} ({p}%)",yr:"Overview {y}",cmpx:"Expenses {d} vs last month",cmpi:"Income {d}",cmpc:"Biggest increase: {c} ({d})",ed:"Edit",save2:"Save changes",cancel:"Cancel",sr:"Search…",all:"All",pin:"PIN lock",pinph:"New PIN (4 to 6 digits)",pinset:"Set PIN",pinrm:"Remove PIN",pinon:"PIN is on.",pinbad:"The PIN must be 4 to 6 digits.",pinnote:"Stops other people from seeing your numbers, but does not encrypt the data. If you forget the PIN, the only way in is clearing the site data, so make a backup first.",unl:"Unlock",wrong:"Wrong PIN",enter:"Enter your PIN",bk:"Backup"});
+Object.assign(T.fr,{amt:"Montant",mn:"Menu",cu:"Devise",cun:"Seul le symbole change ; les montants ne sont pas convertis.",bg:"Budgets mensuels",bgn:"Plafond par catégorie de dépense. Laisse vide pour ne pas en avoir.",bnear:"Proche du plafond : {p} % dépensé",bover:"Plafond dépassé de {x}",gl:"Objectif d’épargne",gln:"Combien veux-tu avoir épargné au total ?",glp:"Épargné jusqu’ici : {a} sur {b} ({p} %)",yr:"Aperçu {y}",cmpx:"Dépenses {d} par rapport au mois précédent",cmpi:"Revenus {d}",cmpc:"Plus forte hausse : {c} ({d})",ed:"Modifier",save2:"Enregistrer les modifications",cancel:"Annuler",sr:"Rechercher…",all:"Tous",pin:"Verrouillage par PIN",pinph:"Nouveau PIN (4 à 6 chiffres)",pinset:"Définir le PIN",pinrm:"Supprimer le PIN",pinon:"PIN activé.",pinbad:"Le PIN doit comporter 4 à 6 chiffres.",pinnote:"Empêche les autres de voir tes montants, mais ne chiffre pas les données. Si tu oublies le PIN, il faudra effacer les données du site : fais d’abord une sauvegarde.",unl:"Déverrouiller",wrong:"PIN incorrect",enter:"Saisis ton PIN",bk:"Sauvegarde"});
+Object.assign(T.de,{amt:"Betrag",mn:"Menü",cu:"Währung",cun:"Nur das Symbol ändert sich; Beträge werden nicht umgerechnet.",bg:"Monatsbudgets",bgn:"Limit pro Ausgabenkategorie. Leer lassen für kein Limit.",bnear:"Nahe am Limit: {p} % ausgegeben",bover:"Limit um {x} überschritten",gl:"Sparziel",gln:"Wie viel möchtest du insgesamt gespart haben?",glp:"Bisher gespart: {a} von {b} ({p} %)",yr:"Überblick {y}",cmpx:"Ausgaben {d} gegenüber Vormonat",cmpi:"Einnahmen {d}",cmpc:"Größter Anstieg: {c} ({d})",ed:"Bearbeiten",save2:"Änderungen speichern",cancel:"Abbrechen",sr:"Suchen…",all:"Alle",pin:"PIN-Sperre",pinph:"Neue PIN (4 bis 6 Ziffern)",pinset:"PIN festlegen",pinrm:"PIN entfernen",pinon:"PIN ist aktiv.",pinbad:"Die PIN muss 4 bis 6 Ziffern haben.",pinnote:"Verhindert, dass andere deine Zahlen sehen, verschlüsselt die Daten aber nicht. Wenn du die PIN vergisst, hilft nur das Löschen der Websitedaten – mach vorher eine Sicherung.",unl:"Entsperren",wrong:"Falsche PIN",enter:"PIN eingeben",bk:"Sicherung"});
+Object.assign(T.pt,{cun:"Ao mudar de moeda podes converter os teus valores à taxa do dia.",rate:"Taxa (1 {a} = ? {b})",cvt:"Converter de {a} para {b}?",cvgo:"Converter valores",cvsym:"Só mudar o símbolo",undo:"Desfazer última conversão",cvl:"A obter a taxa do dia…",cvok:"Taxa de {d} (BCE).",cvno:"Sem ligação: escreve a taxa manualmente.",cvbad:"Indica uma taxa válida.",cvwarn:"Todos os valores antigos são convertidos à taxa de hoje. Convém fazer antes uma cópia de segurança."});
+Object.assign(T.en,{cun:"When you change currency you can convert your values at today’s rate.",rate:"Rate (1 {a} = ? {b})",cvt:"Convert from {a} to {b}?",cvgo:"Convert values",cvsym:"Only change the symbol",undo:"Undo last conversion",cvl:"Getting today’s rate…",cvok:"Rate of {d} (ECB).",cvno:"No connection: enter the rate manually.",cvbad:"Enter a valid rate.",cvwarn:"All past values are converted at today’s rate. It’s wise to make a backup first."});
+Object.assign(T.fr,{cun:"En changeant de devise, tu peux convertir tes montants au taux du jour.",rate:"Taux (1 {a} = ? {b})",cvt:"Convertir de {a} en {b} ?",cvgo:"Convertir les montants",cvsym:"Changer seulement le symbole",undo:"Annuler la dernière conversion",cvl:"Récupération du taux du jour…",cvok:"Taux du {d} (BCE).",cvno:"Pas de connexion : saisis le taux manuellement.",cvbad:"Indique un taux valide.",cvwarn:"Tous les anciens montants sont convertis au taux d’aujourd’hui. Fais d’abord une sauvegarde."});
+Object.assign(T.de,{cun:"Beim Wechsel der Währung kannst du deine Beträge zum Tageskurs umrechnen.",rate:"Kurs (1 {a} = ? {b})",cvt:"Von {a} in {b} umrechnen?",cvgo:"Beträge umrechnen",cvsym:"Nur das Symbol ändern",undo:"Letzte Umrechnung rückgängig",cvl:"Tageskurs wird geladen…",cvok:"Kurs vom {d} (EZB).",cvno:"Keine Verbindung: Kurs manuell eingeben.",cvbad:"Gültigen Kurs eingeben.",cvwarn:"Alle bisherigen Beträge werden zum heutigen Kurs umgerechnet. Mach vorher eine Sicherung."});
 const LOC={pt:"pt-PT",en:"en-GB",fr:"fr-FR",de:"de-DE"};
 const KEY="contas-mensais-v1",LK="contas-lang";
 let items=[];try{items=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){items=[]}
 let lang="";try{lang=localStorage.getItem(LK)||""}catch(e){}
 if(!T[lang])lang="";
+let S={cur:"EUR",bg:{},goal:0,pin:""};try{Object.assign(S,JSON.parse(localStorage.getItem("cc-set")||"{}"))}catch(e){}
+const saveS=()=>{try{localStorage.setItem("cc-set",JSON.stringify(S))}catch(e){}};
+let editId=null;
 const L=()=>lang||"pt";
 const t=(k,v)=>{let s=T[L()][k]||k;if(v)for(const x in v)s=s.replace("{"+x+"}",v[x]);return s};
 const cn=c=>(CT[L()]||{})[c]||c;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}};
 const $=id=>document.getElementById(id);
-const eur=n=>n.toLocaleString(LOC[L()],{style:"currency",currency:"EUR"});
+const eur=n=>n.toLocaleString(LOC[L()],{style:"currency",currency:S.cur});
 const pad=n=>String(n).padStart(2,"0");
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const today=new Date();
@@ -173,7 +223,7 @@ function applyStatic(){
   document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));
   document.querySelectorAll("[data-p]").forEach(e=>e.placeholder=t(e.dataset.p));
   $("prev").setAttribute("aria-label",t("pm"));$("next").setAttribute("aria-label",t("nx"));
-  $("sel").value=L();
+  $("sel").value=L();$("cur").value=S.cur;$("menu").setAttribute("aria-label",t("mn"));$("amtl").textContent=t("amt")+" ("+sym()+")";pinUI();setEditUI();bgList();
 }
 function setLang(l){
   lang=l;try{localStorage.setItem(LK,l)}catch(e){}
@@ -193,12 +243,12 @@ function toggleNew(){
 }
 f.addEventListener("change",e=>{if(e.target.name==="type")fillCats();if(e.target.name==="cat")toggleNew()});
 
-function inMonth(it){const m=it.date.slice(0,7);return it.rec?m<=cur:m===cur}
+function inMonth(it,ym){ym=ym||cur;const m=it.date.slice(0,7);return it.rec?m<=ym:m===ym}
 
-function render(){
+function render0(){
   const [y,m]=cur.split("-").map(Number);
   $("mlabel").textContent=new Date(y,m-1,1).toLocaleDateString(LOC[L()],{month:"long",year:"numeric"});
-  const list=items.filter(inMonth).sort((a,b)=>b.date.localeCompare(a.date));
+  const list=items.filter(i=>inMonth(i)).sort((a,b)=>b.date.localeCompare(a.date));
   const tin=list.filter(i=>i.type==="in").reduce((s,i)=>s+i.amount,0);
   const tout=list.filter(i=>i.type==="out").reduce((s,i)=>s+i.amount,0);
   const saldo=tin-tout;
@@ -215,13 +265,17 @@ f.addEventListener("submit",e=>{
   e.preventDefault();
   const a=parseFloat(f.amount.value);
   if(!(a>0))return;
-  items.push({id:Date.now().toString(36),type:f.type.value,desc:f.desc.value.trim(),cat:(f.cat.value==="Outras"&&f.newcat.value.trim())||f.cat.value,amount:a,date:f.date.value,rec:f.rec.checked});
+  const o={type:f.type.value,desc:f.desc.value.trim(),cat:(f.cat.value==="Outras"&&f.newcat.value.trim())||f.cat.value,amount:a,date:f.date.value,rec:f.rec.checked};
+  const ex=editId&&items.find(i=>i.id===editId);
+  if(ex)Object.assign(ex,o);else items.push(Object.assign({id:Date.now().toString(36)},o));
   save();
   cur=f.date.value.slice(0,7);
-  const keep=items[items.length-1].cat;f.desc.value="";f.amount.value="";f.newcat.value="";fillCats(keep);
+  const keep=o.cat;if(editId)f.rec.checked=false;editId=null;f.desc.value="";f.amount.value="";f.newcat.value="";fillCats(keep);setEditUI();
   render();
 });
 $("list").addEventListener("click",e=>{
+  const eid=e.target.dataset&&e.target.dataset.e;
+  if(eid){const it=items.find(i=>i.id===eid);if(!it)return;editId=eid;f.type.value=it.type;fillCats(it.cat);f.desc.value=it.desc;f.amount.value=it.amount;f.date.value=it.date;f.rec.checked=!!it.rec;setEditUI();f.scrollIntoView({behavior:"smooth"});return}
   const id=e.target.dataset&&e.target.dataset.id;
   if(!id)return;
   items=items.filter(i=>i.id!==id);save();fillCats(f.cat.value);render();
@@ -244,6 +298,71 @@ $("file").onchange=e=>{const fl=e.target.files[0];if(!fl)return;const r=new File
 $("sel").onchange=e=>setLang(e.target.value);
 document.querySelectorAll("#langpick button").forEach(b=>b.onclick=()=>{setLang(b.dataset.l);$("langpick").style.display="none"});
 
+let hid=0;
+const sym=()=>(0).toLocaleString(LOC[L()],{style:"currency",currency:S.cur,minimumFractionDigits:0}).replace(/[\d\s.,\u00a0]/g,"");
+const dr=o=>{$("drawer").classList.toggle("open",o);$("ov").style.display=o?"block":"none"};
+$("menu").onclick=()=>{bgList();dr(true)};$("mclose").onclick=$("ov").onclick=()=>dr(false);
+let nc="";
+const r2=n=>Math.round(n*100)/100;
+function cvClose(){$("cvp").style.display="none";$("cur").value=S.cur}
+function undoUI(){let h=false;try{h=!!localStorage.getItem("cc-undo")}catch(e){}$("undo").style.display=h?"block":"none"}
+$("cur").onchange=async e=>{
+  nc=e.target.value;if(nc===S.cur){cvClose();return}
+  $("cvp").style.display="grid";$("cvt").textContent=t("cvt",{a:S.cur,b:nc});$("ratel").textContent=t("rate",{a:S.cur,b:nc});$("rate").value="";$("cvn").textContent=t("cvl");
+  try{const r=await fetch("https://api.frankfurter.dev/v1/latest?base="+S.cur+"&symbols="+nc);const j=await r.json();const v=j.rates[nc];if(!(v>0))throw 0;if($("cur").value!==nc)return;$("rate").value=v;$("cvn").textContent=t("cvok",{d:j.date})+" "+t("cvwarn")}catch(err){$("cvn").textContent=t("cvno")+" "+t("cvwarn")}
+};
+$("cvx").onclick=cvClose;
+$("cvsym").onclick=()=>{S.cur=nc;saveS();cvClose();applyStatic();render()};
+$("cvgo").onclick=()=>{const r=parseFloat($("rate").value);if(!(r>0)){$("cvn").textContent=t("cvbad");return}
+  try{localStorage.setItem("cc-undo",JSON.stringify({items,bg:S.bg,goal:S.goal,cur:S.cur}))}catch(e){}
+  items.forEach(i=>i.amount=r2(i.amount*r));Object.keys(S.bg).forEach(k=>S.bg[k]=r2(S.bg[k]*r));S.goal=r2(S.goal*r);S.cur=nc;save();saveS();
+  $("goalin").value=S.goal||"";cvClose();undoUI();bgList();applyStatic();render()};
+$("undo").onclick=()=>{try{const u=JSON.parse(localStorage.getItem("cc-undo"));items=u.items;S.bg=u.bg;S.goal=u.goal;S.cur=u.cur;save();saveS();localStorage.removeItem("cc-undo");$("goalin").value=S.goal||"";undoUI();bgList();applyStatic();fillCats();render()}catch(e){}};
+undoUI();
+function bgList(){
+  const c=[...CATS.out.filter(x=>x!=="Outras"),...new Set(items.filter(i=>i.type==="out"&&!CATS.out.includes(i.cat)).map(i=>i.cat)),"Outras"];
+  $("bgl").innerHTML=c.map(k=>`<label class="bgi"><span>${esc(cn(k))}</span><input type="number" min="0" step="1" inputmode="decimal" data-k="${esc(k)}" value="${S.bg[k]||""}"></label>`).join("");
+}
+$("bgl").oninput=e=>{const k=e.target.dataset.k;if(!k)return;const v=parseFloat(e.target.value);if(v>0)S.bg[k]=v;else delete S.bg[k];saveS();render()};
+$("goalin").value=S.goal||"";$("goalin").oninput=e=>{S.goal=Math.max(0,parseFloat(e.target.value)||0);saveS();render()};
+function setEditUI(){$("addb").textContent=t(editId?"save2":"add");$("canc").style.display=editId?"block":"none"}
+$("canc").onclick=()=>{editId=null;f.desc.value="";f.amount.value="";f.rec.checked=false;setEditUI()};
+$("q").oninput=()=>render();$("tf").onchange=()=>render();
+const md=ym=>{const o={tin:0,tout:0,by:{}};items.filter(i=>inMonth(i,ym)).forEach(i=>{if(i.type==="in")o.tin+=i.amount;else{o.tout+=i.amount;o.by[i.cat]=(o.by[i.cat]||0)+i.amount}});return o};
+const ymAdd=(ym,d)=>{const [y,m]=ym.split("-").map(Number),n=new Date(y,m-1+d,1);return n.getFullYear()+"-"+pad(n.getMonth()+1)};
+function render(){
+  render0();
+  const d=md(cur),tout=d.tout;
+  const names=[...new Set([...Object.keys(d.by),...Object.keys(S.bg)])];
+  const rows=names.map(c=>[c,d.by[c]||0,+S.bg[c]||0]).sort((a,b)=>b[1]-a[1]);
+  $("cats").innerHTML=rows.length?rows.map(([c,v,b])=>{const p=b?v/b:0,w=b?Math.min(100,p*100):v/tout*100;
+    return `<div class="cat"><div class="row"><span>${esc(cn(c))}</span><span>${b?eur(v)+" / "+eur(b):eur(v)+" · "+Math.round(v/tout*100)+"%"}</span></div><div class="bar"><i class="${b?(p>1?"":p>=.8?"w":"g"):""}" style="width:${w}%"></i></div>${b&&p>1?`<small class="out">${t("bover",{x:eur(v-b)})}</small>`:b&&p>=.8?`<small style="color:var(--warn)">${t("bnear",{p:Math.round(p*100)})}</small>`:""}</div>`}).join(""):`<p class="empty">${t("noexp")}</p>`;
+  const q=$("q").value.trim().toLowerCase(),tf=$("tf").value;
+  const list=items.filter(i=>inMonth(i)&&(!tf||i.type===tf)&&(!q||(i.desc+" "+cn(i.cat)+" "+i.amount).toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date));
+  $("list").innerHTML=list.length?list.map(i=>`<li><div class="t"><b>${esc(i.desc)}</b><small>${esc(cn(i.cat))} · ${i.date.split("-").reverse().join("/")}${i.rec?" · "+t("every"):""}</small></div><span class="v ${i.type}">${i.type==="in"?"+":"−"}${eur(i.amount)}</span><button class="ed" data-e="${i.id}" aria-label="${t("ed")}">✎</button><button data-id="${i.id}" aria-label="${t("dl")} ${esc(i.desc)}">×</button></li>`).join(""):`<p class="empty">${t("nomv")}</p>`;
+  let cum=0;const first=items.reduce((a,i)=>i.date.slice(0,7)<a?i.date.slice(0,7):a,cur);
+  for(let ym=first;ym<=cur;ym=ymAdd(ym,1)){const x=md(ym);cum+=x.tin-x.tout}
+  $("goalw").style.display=S.goal>0?"block":"none";
+  if(S.goal>0)$("goal").innerHTML=`<div class="bar"><i class="g" style="width:${Math.max(0,Math.min(100,cum/S.goal*100))}%"></i></div><p class="cmp">${t("glp",{a:eur(cum),b:eur(S.goal),p:Math.round(cum/S.goal*100)})}</p>`;
+  const y=cur.slice(0,4),ds=[...Array(12)].map((_,k)=>md(y+"-"+pad(k+1))),mx=Math.max(1,...ds.map(x=>Math.max(x.tin,x.tout)));
+  $("yt").textContent=t("yr",{y});
+  $("chart").innerHTML=ds.map((x,k)=>{const X=k*30+6,hi=x.tin/mx*110,ho=x.tout/mx*110;return `<rect x="${X}" y="${120-hi}" width="10" height="${hi}" rx="2" style="fill:var(--in)"/><rect x="${X+11}" y="${120-ho}" width="10" height="${ho}" rx="2" style="fill:var(--out)"/><text x="${X+10.5}" y="140" text-anchor="middle">${new Date(2000,k,1).toLocaleDateString(LOC[L()],{month:"narrow"})}</text>`}).join("");
+  const pv=md(ymAdd(cur,-1)),sg=n=>(n>=0?"+":"−")+eur(Math.abs(n));
+  let c="";
+  if(pv.tin+pv.tout>0){c=t("cmpx",{d:sg(d.tout-pv.tout)})+" · "+t("cmpi",{d:sg(d.tin-pv.tin)});
+    const up=Object.keys(d.by).map(k=>[k,d.by[k]-(pv.by[k]||0)]).sort((a,b)=>b[1]-a[1])[0];
+    if(up&&up[1]>0)c+="\n"+t("cmpc",{c:cn(up[0]),d:sg(up[1])})}
+  $("cmp").innerHTML=esc(c).replace("\n","<br>");
+}
+async function hp(p){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("cc:"+p));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){return"p:"+btoa(p)}}
+function pinUI(){$("pins").textContent=S.pin?t("pinon"):"";$("pinrm").style.display=S.pin?"block":"none"}
+$("pinset").onclick=async()=>{const p=$("pinin").value;if(!/^\d{4,6}$/.test(p)){$("pins").textContent=t("pinbad");return}S.pin=await hp(p);saveS();$("pinin").value="";pinUI()};
+$("pinrm").onclick=()=>{S.pin="";saveS();pinUI()};
+function lockNow(){if(S.pin&&lang){$("lock").style.display="flex";$("lockin").value="";$("lockerr").textContent="";setTimeout(()=>$("lockin").focus(),50)}}
+$("unl").onclick=async()=>{if(await hp($("lockin").value)===S.pin){$("lock").style.display="none";dr(false)}else $("lockerr").textContent=t("wrong")};
+$("lockin").onkeydown=e=>{if(e.key==="Enter")$("unl").click()};
+document.addEventListener("visibilitychange",()=>{if(document.hidden)hid=Date.now();else if(hid&&Date.now()-hid>30000)lockNow()});
+lockNow();
 applyStatic();fillCats();render();
 let ended=false;
 function endSplash(){

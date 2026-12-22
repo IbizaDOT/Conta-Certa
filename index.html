@@ -145,6 +145,7 @@ details p{margin:0;color:var(--muted);font-size:.85rem}
     <label class="chk full"><input type="checkbox" name="rec"><span data-i="rec"></span></label>
     <button class="go full" type="submit" id="addb" data-i="add"></button>
     <button class="btn sec full" type="button" id="canc" data-i="cancel" style="display:none"></button>
+    <p class="full cmp" id="okm" style="margin:0"></p>
   </form>
 </section>
 
@@ -153,13 +154,13 @@ details p{margin:0;color:var(--muted);font-size:.85rem}
   <div id="cats"></div>
 </section>
 
-<section id="goalw" style="display:none"><h2 data-i="gl"></h2><div id="goal"></div></section>
-<section><h2 id="yt"></h2><svg id="chart" viewBox="0 0 360 150"></svg><p class="cmp" id="cmp"></p></section>
 <section>
   <h2 data-i="mv"></h2>
   <div class="flt"><input id="q" type="search" data-p="sr"><select id="tf"><option value="" data-i="all"></option><option value="in" data-i="ti"></option><option value="out" data-i="tx"></option></select></div>
   <ul id="list"></ul>
 </section>
+<section id="goalw" style="display:none"><h2 data-i="gl"></h2><div id="goal"></div></section>
+<section><h2 id="yt"></h2><svg id="chart" viewBox="0 0 360 156"></svg><p class="cmp" id="cmp"></p></section>
 
 <div class="foot"><span data-i="kept"></span></div>
 </main>
@@ -173,6 +174,9 @@ details p{margin:0;color:var(--muted);font-size:.85rem}
 <details><summary data-i="bg"></summary><div><p data-i="bgn"></p><div id="bgl"></div></div></details>
 <details><summary data-i="gl"></summary><div><p data-i="gln"></p><input id="goalin" type="number" min="0" step="0.01" inputmode="decimal"></div></details>
 <details><summary data-i="pin"></summary><div><p id="pins"></p><input id="pinin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" data-p="pinph"><button class="btn" id="pinset" data-i="pinset"></button><button class="btn sec" id="pinrm" data-i="pinrm" style="display:none"></button><p data-i="pinnote"></p></div></details>
+<details><summary data-i="csv"></summary><div><p data-i="csvnote"></p><input type="file" id="csvf" accept=".csv,.txt,text/csv">
+<div id="csvm" style="display:none;gap:10px"><label class="chk"><input type="checkbox" id="csvh" checked><span data-i="csvh"></span></label><label><span data-i="csvd"></span><select id="cd"></select></label><label><span data-i="csvx"></span><select id="cx"></select></label><label><span data-i="csva"></span><select id="ca"></select></label><label><span data-i="csvc"></span><select id="cc"></select></label><label class="chk"><input type="checkbox" id="csvi"><span data-i="csvi"></span></label><p id="csvn"></p><button class="btn" id="csvgo" data-i="csvgo"></button></div>
+<p id="csvr"></p><button class="btn sec" id="csvu" data-i="csvu" style="display:none"></button></div></details>
 <details><summary data-i="bk"></summary><div><button class="btn sec" id="exp" data-i="ex"></button><button class="btn sec" id="imp" data-i="im"></button><input type="file" id="file" accept="application/json,.json" hidden></div></details>
 <button class="btn sec" id="clear" data-i="clr" style="width:100%;color:var(--out)"></button>
 </aside>
@@ -197,6 +201,11 @@ Object.assign(T.pt,{cun:"Ao mudar de moeda podes converter os teus valores à ta
 Object.assign(T.en,{cun:"When you change currency you can convert your values at today’s rate.",rate:"Rate (1 {a} = ? {b})",cvt:"Convert from {a} to {b}?",cvgo:"Convert values",cvsym:"Only change the symbol",undo:"Undo last conversion",cvl:"Getting today’s rate…",cvok:"Rate of {d} (ECB).",cvno:"No connection: enter the rate manually.",cvbad:"Enter a valid rate.",cvwarn:"All past values are converted at today’s rate. It’s wise to make a backup first."});
 Object.assign(T.fr,{cun:"En changeant de devise, tu peux convertir tes montants au taux du jour.",rate:"Taux (1 {a} = ? {b})",cvt:"Convertir de {a} en {b} ?",cvgo:"Convertir les montants",cvsym:"Changer seulement le symbole",undo:"Annuler la dernière conversion",cvl:"Récupération du taux du jour…",cvok:"Taux du {d} (BCE).",cvno:"Pas de connexion : saisis le taux manuellement.",cvbad:"Indique un taux valide.",cvwarn:"Tous les anciens montants sont convertis au taux d’aujourd’hui. Fais d’abord une sauvegarde."});
 Object.assign(T.de,{cun:"Beim Wechsel der Währung kannst du deine Beträge zum Tageskurs umrechnen.",rate:"Kurs (1 {a} = ? {b})",cvt:"Von {a} in {b} umrechnen?",cvgo:"Beträge umrechnen",cvsym:"Nur das Symbol ändern",undo:"Letzte Umrechnung rückgängig",cvl:"Tageskurs wird geladen…",cvok:"Kurs vom {d} (EZB).",cvno:"Keine Verbindung: Kurs manuell eingeben.",cvbad:"Gültigen Kurs eingeben.",cvwarn:"Alle bisherigen Beträge werden zum heutigen Kurs umgerechnet. Mach vorher eine Sicherung."});
+Object.assign(T.pt,{csv:"Importar extrato (CSV)",csvnote:"Escolhe o ficheiro CSV do teu banco e indica que coluna é a data, a descrição e o valor (negativo = despesa). Os repetidos são ignorados e as categorias são sugeridas pelo que já registaste. As datas são lidas como dia/mês/ano.",csvh:"A primeira linha é o cabeçalho",csvd:"Coluna da data",csvx:"Coluna da descrição",csva:"Coluna do valor (ou débito)",csvc:"Coluna de crédito (opcional)",csvi:"Inverter sinais (positivo = despesa)",csvgo:"Importar",csvr:"{n} linhas lidas.",csvbad:"Não foi possível ler o ficheiro.",csvdone:"{n} importados · {s} repetidos ignorados · {b} linhas inválidas",csvu:"Desfazer importação"});
+Object.assign(T.en,{csv:"Import statement (CSV)",csvnote:"Choose your bank’s CSV file and say which column holds the date, the description and the amount (negative = expense). Duplicates are skipped and categories are suggested from what you already entered. Dates are read as day/month/year.",csvh:"First row is a header",csvd:"Date column",csvx:"Description column",csva:"Amount (or debit) column",csvc:"Credit column (optional)",csvi:"Flip signs (positive = expense)",csvgo:"Import",csvr:"{n} rows read.",csvbad:"The file could not be read.",csvdone:"{n} imported · {s} duplicates skipped · {b} invalid rows",csvu:"Undo import"});
+Object.assign(T.fr,{csv:"Importer un relevé (CSV)",csvnote:"Choisis le fichier CSV de ta banque et indique quelle colonne contient la date, le libellé et le montant (négatif = dépense). Les doublons sont ignorés et les catégories sont suggérées d’après tes saisies précédentes. Les dates sont lues au format jour/mois/année.",csvh:"La première ligne est l’en-tête",csvd:"Colonne de la date",csvx:"Colonne du libellé",csva:"Colonne du montant (ou débit)",csvc:"Colonne crédit (facultatif)",csvi:"Inverser les signes (positif = dépense)",csvgo:"Importer",csvr:"{n} lignes lues.",csvbad:"Impossible de lire le fichier.",csvdone:"{n} importées · {s} doublons ignorés · {b} lignes invalides",csvu:"Annuler l’importation"});
+Object.assign(T.de,{csv:"Kontoauszug importieren (CSV)",csvnote:"Wähle die CSV-Datei deiner Bank und gib an, welche Spalte Datum, Beschreibung und Betrag enthält (negativ = Ausgabe). Doppelte Einträge werden übersprungen, Kategorien werden anhand deiner bisherigen Buchungen vorgeschlagen. Datumsangaben werden als Tag/Monat/Jahr gelesen.",csvh:"Erste Zeile ist die Kopfzeile",csvd:"Datumsspalte",csvx:"Beschreibungsspalte",csva:"Betragsspalte (oder Soll)",csvc:"Habenspalte (optional)",csvi:"Vorzeichen umkehren (positiv = Ausgabe)",csvgo:"Importieren",csvr:"{n} Zeilen gelesen.",csvbad:"Die Datei konnte nicht gelesen werden.",csvdone:"{n} importiert · {s} Duplikate übersprungen · {b} ungültige Zeilen",csvu:"Import rückgängig"});
+T.pt.saved="Guardado em {m}.";T.en.saved="Saved in {m}.";T.fr.saved="Enregistré en {m}.";T.de.saved="Gespeichert in {m}.";
 const LOC={pt:"pt-PT",en:"en-GB",fr:"fr-FR",de:"de-DE"};
 const KEY="contas-mensais-v1",LK="contas-lang";
 let items=[];try{items=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){items=[]}
@@ -270,7 +279,7 @@ f.addEventListener("submit",e=>{
   if(ex)Object.assign(ex,o);else items.push(Object.assign({id:Date.now().toString(36)},o));
   save();
   cur=f.date.value.slice(0,7);
-  const keep=o.cat;if(editId)f.rec.checked=false;editId=null;f.desc.value="";f.amount.value="";f.newcat.value="";fillCats(keep);setEditUI();
+  const keep=o.cat;if(editId)f.rec.checked=false;editId=null;f.desc.value="";f.amount.value="";f.newcat.value="";fillCats(keep);setEditUI();$("okm").textContent=t("saved",{m:new Date(cur+"-01T00:00:00").toLocaleDateString(LOC[L()],{month:"long",year:"numeric"})});
   render();
 });
 $("list").addEventListener("click",e=>{
@@ -283,7 +292,7 @@ $("list").addEventListener("click",e=>{
 function shift(d){
   const [y,m]=cur.split("-").map(Number);
   const n=new Date(y,m-1+d,1);
-  cur=n.getFullYear()+"-"+pad(n.getMonth()+1);render();
+  cur=n.getFullYear()+"-"+pad(n.getMonth()+1);$("okm").textContent="";if(!editId)f.date.value=cur+"-"+pad(Math.min(today.getDate(),new Date(n.getFullYear(),n.getMonth()+1,0).getDate()));render();
 }
 $("prev").onclick=()=>shift(-1);
 $("next").onclick=()=>shift(1);
@@ -319,6 +328,48 @@ $("cvgo").onclick=()=>{const r=parseFloat($("rate").value);if(!(r>0)){$("cvn").t
   $("goalin").value=S.goal||"";cvClose();undoUI();bgList();applyStatic();render()};
 $("undo").onclick=()=>{try{const u=JSON.parse(localStorage.getItem("cc-undo"));items=u.items;S.bg=u.bg;S.goal=u.goal;S.cur=u.cur;save();saveS();localStorage.removeItem("cc-undo");$("goalin").value=S.goal||"";undoUI();bgList();applyStatic();fillCats();render()}catch(e){}};
 undoUI();
+let csvR=[],lastImp=[];
+function csvParse(s){
+  s=s.replace(/^\uFEFF/,"");
+  const h=s.split(/\r?\n/)[0],dl=[";",",","\t"].sort((a,b)=>h.split(b).length-h.split(a).length)[0];
+  const rows=[];let r=[],c="",q=false;
+  for(let i=0;i<s.length;i++){const ch=s[i];
+    if(q){if(ch==='"'){if(s[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}
+    else if(ch==='"')q=true;
+    else if(ch===dl){r.push(c);c=""}
+    else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&s[i+1]==="\n")i++;r.push(c);c="";if(r.some(x=>x.trim()))rows.push(r);r=[]}
+    else c+=ch}
+  r.push(c);if(r.some(x=>x.trim()))rows.push(r);return rows}
+function num(x){x=String(x||"").replace(/\u2212/g,"-").replace(/[^\d,.\-+]/g,"");if(!x)return NaN;const lc=x.lastIndexOf(","),ld=x.lastIndexOf(".");if(lc>-1&&ld>-1)x=lc>ld?x.replace(/\./g,"").replace(",","."):x.replace(/,/g,"");else if(lc>-1)x=x.replace(",",".");else if(ld>-1&&x.split(".").length>2)x=x.replace(/\./g,"");return parseFloat(x)}
+function dt(x){x=String(x||"").trim();let m=x.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return m[1]+"-"+pad(+m[2])+"-"+pad(+m[3]);m=x.match(/(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/);if(m&&+m[1]<=31&&+m[2]<=12)return(m[3].length===2?"20"+m[3]:m[3])+"-"+pad(+m[2])+"-"+pad(+m[1]);return""}
+function csvUI(){
+  const h=csvR[0],op=h.map((x,i)=>`<option value="${i}">${i+1} · ${esc(x.trim().slice(0,20))}</option>`).join("");
+  const g=(re,d)=>{const i=h.findIndex(x=>re.test(x));return i>-1?i:d};
+  $("cd").innerHTML=op;$("cx").innerHTML=op;$("ca").innerHTML=op;$("cc").innerHTML='<option value="-1">—</option>'+op;
+  $("cd").value=g(/dat/i,0);$("cx").value=g(/desc|detal|hist|refer|benef/i,Math.min(1,h.length-1));$("ca").value=g(/valor|montante|amount|quant|import|d[eé]bit/i,Math.min(2,h.length-1));$("cc").value=g(/cr[eé]dit/i,-1);
+  $("csvm").style.display="grid";$("csvn").textContent=t("csvr",{n:csvR.length});$("csvr").textContent="";
+}
+$("csvf").onchange=e=>{const fl=e.target.files[0];if(!fl)return;const r=new FileReader();
+  r.onload=()=>{try{let s;try{s=new TextDecoder("utf-8",{fatal:true}).decode(r.result)}catch(x){s=new TextDecoder("windows-1252").decode(r.result)}csvR=csvParse(s);if(!csvR.length)throw 0;csvUI()}catch(err){$("csvm").style.display="none";$("csvr").textContent=t("csvbad")}};
+  r.readAsArrayBuffer(fl);e.target.value=""};
+$("csvgo").onclick=()=>{
+  const ix=+$("cd").value,iz=+$("cx").value,ia=+$("ca").value,ic=+$("cc").value,inv=$("csvi").checked,rows=csvR.slice($("csvh").checked?1:0);
+  const cm={},seen=new Set();
+  items.forEach(i=>{cm[i.type+i.desc.toLowerCase()]=i.cat;seen.add(i.date+"|"+i.desc.toLowerCase()+"|"+i.type+"|"+i.amount)});
+  let n=0,s=0,b=0,mx2="";lastImp=[];
+  rows.forEach(r=>{
+    const d=dt(r[ix]);let v=num(r[ia]);
+    if(ic>=0){const c=num(r[ic]);if(c>0)v=c;else v=-Math.abs(v)}
+    if(!d||!(Math.abs(v)>0)){b++;return}
+    if(inv)v=-v;
+    const ty=v>0?"in":"out",desc=(r[iz]||"").trim().slice(0,60)||"—",am=r2(Math.abs(v)),k=d+"|"+desc.toLowerCase()+"|"+ty+"|"+am;
+    if(seen.has(k)){s++;return}
+    seen.add(k);
+    const id="i"+Date.now().toString(36)+n;lastImp.push(id);if(d>mx2)mx2=d;
+    items.push({id,type:ty,desc,cat:cm[ty+desc.toLowerCase()]||"Outras",amount:am,date:d,rec:false});n++});
+  save();if(mx2)cur=mx2.slice(0,7);fillCats();render();csvR=[];$("csvm").style.display="none";
+  $("csvr").textContent=t("csvdone",{n,s,b});$("csvu").style.display=n?"block":"none"};
+$("csvu").onclick=()=>{items=items.filter(i=>!lastImp.includes(i.id));lastImp=[];$("csvu").style.display="none";$("csvr").textContent="";save();fillCats();render()};
 function bgList(){
   const c=[...CATS.out.filter(x=>x!=="Outras"),...new Set(items.filter(i=>i.type==="out"&&!CATS.out.includes(i.cat)).map(i=>i.cat)),"Outras"];
   $("bgl").innerHTML=c.map(k=>`<label class="bgi"><span>${esc(cn(k))}</span><input type="number" min="0" step="1" inputmode="decimal" data-k="${esc(k)}" value="${S.bg[k]||""}"></label>`).join("");
@@ -346,7 +397,11 @@ function render(){
   if(S.goal>0)$("goal").innerHTML=`<div class="bar"><i class="g" style="width:${Math.max(0,Math.min(100,cum/S.goal*100))}%"></i></div><p class="cmp">${t("glp",{a:eur(cum),b:eur(S.goal),p:Math.round(cum/S.goal*100)})}</p>`;
   const y=cur.slice(0,4),ds=[...Array(12)].map((_,k)=>md(y+"-"+pad(k+1))),mx=Math.max(1,...ds.map(x=>Math.max(x.tin,x.tout)));
   $("yt").textContent=t("yr",{y});
-  $("chart").innerHTML=ds.map((x,k)=>{const X=k*30+6,hi=x.tin/mx*110,ho=x.tout/mx*110;return `<rect x="${X}" y="${120-hi}" width="10" height="${hi}" rx="2" style="fill:var(--in)"/><rect x="${X+11}" y="${120-ho}" width="10" height="${ho}" rx="2" style="fill:var(--out)"/><text x="${X+10.5}" y="140" text-anchor="middle">${new Date(2000,k,1).toLocaleDateString(LOC[L()],{month:"narrow"})}</text>`}).join("");
+  const px=k=>20+k*(320/11),py=v=>130-v/mx*95,pl=a=>a.map((v,k)=>px(k).toFixed(1)+","+py(v).toFixed(1)).join(" "),cmi=+cur.slice(5,7)-1,ser=[[ds.map(x=>x.tin),"--in"],[ds.map(x=>x.tout),"--out"]];
+  $("chart").innerHTML=[0,.5,1].map(z=>`<line x1="14" x2="346" y1="${py(mx*z)}" y2="${py(mx*z)}" style="stroke:var(--line)"/>`).join("")
+    +ser.map(([a,c])=>`<polyline points="${pl(a)}" fill="none" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(${c})"/>`+a.map((v,k)=>`<circle cx="${px(k)}" cy="${py(v)}" r="${k===cmi?5:2.5}" style="fill:var(${c})"/>`).join("")).join("")
+    +ds.map((x,k)=>`<text x="${px(k)}" y="150" text-anchor="middle">${new Date(2000,k,1).toLocaleDateString(LOC[L()],{month:"narrow"})}</text>`).join("")
+    +`<circle cx="20" cy="9" r="4" style="fill:var(--in)"/><text x="29" y="13">${t("inc")}</text><circle cx="120" cy="9" r="4" style="fill:var(--out)"/><text x="129" y="13">${t("exp")}</text>`;
   const pv=md(ymAdd(cur,-1)),sg=n=>(n>=0?"+":"−")+eur(Math.abs(n));
   let c="";
   if(pv.tin+pv.tout>0){c=t("cmpx",{d:sg(d.tout-pv.tout)})+" · "+t("cmpi",{d:sg(d.tin-pv.tin)});
